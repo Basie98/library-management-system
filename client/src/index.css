@@ -1,0 +1,108 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #263238;
+}
+
+.home-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.home-page h1 {
+  font-size: 2.4rem;
+  color: #183153;
+  margin-bottom: 12px;
+}
+
+.home-page > p {
+  color: #667085;
+  margin-bottom: 28px;
+}
+
+.filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.filters input,
+.filters select {
+  padding: 13px 16px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+.filters input {
+  flex: 1;
+}
+
+.filters select {
+  min-width: 180px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+}
+
+.book-card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.book-card h3 {
+  color: #183153;
+  margin-bottom: 14px;
+}
+
+.book-card p {
+  margin-bottom: 10px;
+  color: #667085;
+  font-size: 14px;
+}
+
+.book-card a {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: #2457a6;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.book-card a:hover {
+  background: #183153;
+}
+
+main > p {
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .filters {
+    flex-direction: column;
+  }
+
+  .filters select {
+    width: 100%;
+  }
+
+  .home-page h1 {
+    font-size: 1.8rem;
+  }
+}
