@@ -14,17 +14,19 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   name      String
-  email     String   @unique
-  password  String   @default("")
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
+  email     String    @unique
+  password  String    @default("")
+  role      Role      @default(PATRON)
+  createdAt DateTime  @default(now())
   reviews   Review[]
+  bookings  Booking[]
 }
 
 
-model Genre {
+
+model Genre { 
   id          String   @id @default(uuid())
   name        String   @unique
   description String?
@@ -33,15 +35,15 @@ model Genre {
 }
 
 model Book {
-  id           String   @id @default(uuid())
-  title        String
-  author       String
-  isbn         String   @unique
-  totalCopies  Int      @default(1)
-  genreId      String
-  genre        Genre    @relation(fields: [genreId], references: [id])
-  createdAt    DateTime @default(now())
-  reviews      Review[]
+  id          String   @id @default(uuid())
+  title       String
+  author      String
+  isbn        String   @unique
+  totalCopies Int      @default(1)
+  genreId     String
+  genre       Genre    @relation(fields: [genreId], references: [id])
+  createdAt   DateTime @default(now())
+  reviews     Review[]
 }
 model Review {
   id        String   @id @default(uuid())
@@ -56,4 +58,18 @@ model Review {
 
   @@index([bookId])
   @@index([userId])
+}
+model Booking {
+  id        String   @id @default(uuid())
+  userId    String
+  space     String
+  date      DateTime
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([date])
 }

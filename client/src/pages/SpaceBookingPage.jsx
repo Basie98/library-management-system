@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 function SpaceBookingPage() {
@@ -7,8 +6,9 @@ function SpaceBookingPage() {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
 
@@ -17,7 +17,53 @@ function SpaceBookingPage() {
       return;
     }
 
-    setMessage("Your booking details are ready for submission.");
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      setMessage("Please log in before submitting a booking.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/bookings`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            space,
+            date,
+            startTime,
+            endTime,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data.message)
+            ? data.message.join(", ")
+            : data.message || "Booking could not be submitted."
+        );
+      }
+
+      setMessage("Your booking was submitted successfully!");
+      setSpace("");
+      setDate("");
+      setStartTime("");
+      setEndTime("");
+    } catch (error) {
+      setMessage(error.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -78,7 +124,9 @@ function SpaceBookingPage() {
           />
         </div>
 
-        <button type="submit">Continue with Booking</button>
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Submitting..." : "Continue with Booking"}
+        </button>
       </form>
     </div>
   );
