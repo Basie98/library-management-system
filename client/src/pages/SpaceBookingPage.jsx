@@ -1,12 +1,47 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function SpaceBookingPage() {
-  const [space, setSpace] = useState("");
+  const [spaceId, setSpaceId] = useState("");
+  const [spaces, setSpaces] = useState([]);
   const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const loadSpaces = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setMessage("Please log in to view available spaces.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/bookings/spaces`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Could not load spaces.");
+        }
+
+        setSpaces(data);
+      } catch (error) {
+        setMessage(error.message);
+      }
+    };
+
+    loadSpaces();
+  }, []);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -36,7 +71,7 @@ function SpaceBookingPage() {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            space,
+            spaceId,
             date,
             startTime,
             endTime,
@@ -55,7 +90,7 @@ function SpaceBookingPage() {
       }
 
       setMessage("Your booking was submitted successfully!");
-      setSpace("");
+      setSpaceId("");
       setDate("");
       setStartTime("");
       setEndTime("");
@@ -78,15 +113,16 @@ function SpaceBookingPage() {
           <label htmlFor="space">Select a space</label>
           <select
             id="space"
-            value={space}
-            onChange={(event) => setSpace(event.target.value)}
+            value={spaceId}
+            onChange={(event) => setSpaceId(event.target.value)}
             required
           >
             <option value="">Choose a space</option>
-            <option value="Study Room 1">Study Room 1</option>
-            <option value="Study Room 2">Study Room 2</option>
-            <option value="Computer Station">Computer Station</option>
-            <option value="Quiet Study Area">Quiet Study Area</option>
+            {spaces.map((space) => (
+              <option key={space.id} value={space.id}>
+                {space.name}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -124,7 +160,7 @@ function SpaceBookingPage() {
           />
         </div>
 
-        <button type="submit" disabled={isSubmitting}>
+        <button type="submit" disabled={isSubmitting || spaces.length === 0}>
           {isSubmitting ? "Submitting..." : "Continue with Booking"}
         </button>
       </form>

@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { CreateBookingDto } from "./dto/create-booking.dto";
 
@@ -13,14 +18,23 @@ export class BookingsService {
       );
     }
 
+    const space = await this.prisma.space.findUnique({
+      where: { id: dto.spaceId },
+    });
+
+    if (!space) {
+      throw new NotFoundException("Selected space was not found.");
+    }
+
     const bookingDate = new Date(dto.date);
 
     const existingBooking = await this.prisma.booking.findFirst({
       where: {
-        space: dto.space,
+        spaceId: dto.spaceId,
         date: bookingDate,
         startTime: { lt: dto.endTime },
         endTime: { gt: dto.startTime },
+        status: { not: "CANCELLED" },
       },
     });
 
@@ -33,10 +47,36 @@ export class BookingsService {
     return this.prisma.booking.create({
       data: {
         userId,
-        space: dto.space,
+        spaceId: dto.spaceId,
         date: bookingDate,
         startTime: dto.startTime,
         endTime: dto.endTime,
+      },
+    });
+  }
+
+  async findAll() {
+    return this.prisma.booking.findMany({
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        space: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+  }
+
+  async findSpaces() {
+    return this.prisma.space.findMany({
+      orderBy: {
+        name: "asc",
       },
     });
   }

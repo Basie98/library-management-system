@@ -14,9 +14,9 @@ function Navbar() {
       <div className="navbar-links">
         <Link to="/">Home</Link>
 
-        <span>
+        <Link to="/reading-list">
           Reading List ({readingList.length})
-        </span>
+        </Link>
       </div>
     </nav>
   );

@@ -8,7 +8,7 @@ import {
 export class CreateBookingDto {
   @IsString()
   @IsNotEmpty()
-  space!: string;
+  spaceId!: string;
 
   @IsDateString()
   date!: string;

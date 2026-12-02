@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
@@ -13,20 +14,33 @@ enum Role {
   LIBRARIAN
 }
 
-model User {
-  id        String    @id @default(uuid())
-  name      String
-  email     String    @unique
-  password  String    @default("")
-  role      Role      @default(PATRON)
-  createdAt DateTime  @default(now())
-  reviews   Review[]
-  bookings  Booking[]
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  BORROWED
+  RETURNED
 }
 
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
 
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  password      String         @default("")
+  role          Role           @default(PATRON)
+  createdAt     DateTime       @default(now())
+  reviews       Review[]
+  bookings      Booking[]
+  borrowRequests BorrowRequest[]
+}
 
-model Genre { 
+model Genre {
   id          String   @id @default(uuid())
   name        String   @unique
   description String?
@@ -35,16 +49,18 @@ model Genre {
 }
 
 model Book {
-  id          String   @id @default(uuid())
-  title       String
-  author      String
-  isbn        String   @unique
-  totalCopies Int      @default(1)
-  genreId     String
-  genre       Genre    @relation(fields: [genreId], references: [id])
-  createdAt   DateTime @default(now())
-  reviews     Review[]
+  id             String          @id @default(uuid())
+  title          String
+  author         String
+  isbn           String          @unique
+  totalCopies    Int             @default(1)
+  genreId        String
+  genre          Genre           @relation(fields: [genreId], references: [id])
+  createdAt      DateTime        @default(now())
+  reviews        Review[]
+  borrowRequests BorrowRequest[]
 }
+
 model Review {
   id        String   @id @default(uuid())
   bookId    String
@@ -59,17 +75,48 @@ model Review {
   @@index([bookId])
   @@index([userId])
 }
+
+model BorrowRequest {
+  id         String       @id @default(uuid())
+  userId     String
+  bookId     String
+  requestDate DateTime    @default(now())
+  dueDate    DateTime?
+  returnDate DateTime?
+  status     BorrowStatus @default(PENDING)
+  fineAmount Float        @default(0)
+  createdAt  DateTime     @default(now())
+
+  user       User         @relation(fields: [userId], references: [id])
+  book       Book         @relation(fields: [bookId], references: [id])
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+}
+
+model Space {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+}
+
 model Booking {
-  id        String   @id @default(uuid())
+  id        String        @id @default(uuid())
   userId    String
-  space     String
+  spaceId   String
   date      DateTime
   startTime String
   endTime   String
-  createdAt DateTime @default(now())
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime      @default(now())
 
-  user      User     @relation(fields: [userId], references: [id])
+  user      User          @relation(fields: [userId], references: [id])
+  space     Space         @relation(fields: [spaceId], references: [id])
 
   @@index([userId])
+  @@index([spaceId])
   @@index([date])
 }
